@@ -79,9 +79,22 @@ public class MainActivity extends Activity {
                 if (dev == null) { js("onConn", "notpaired"); return; }
                 js("onConn", "connecting");
                 closeSock();
-                BluetoothSocket s = dev.createRfcommSocketToServiceRecord(SPP);
                 try { ad.cancelDiscovery(); } catch (Exception ignored) { }
-                s.connect();
+                BluetoothSocket s = null;
+                for (int attempt = 0; attempt < 3 && s == null; attempt++) {
+                    BluetoothSocket t = null;
+                    try {
+                        if (attempt == 0) t = dev.createRfcommSocketToServiceRecord(SPP);
+                        else if (attempt == 1) t = dev.createInsecureRfcommSocketToServiceRecord(SPP);
+                        else t = (BluetoothSocket) dev.getClass().getMethod("createRfcommSocket", int.class).invoke(dev, 1);
+                        t.connect();
+                        s = t;
+                    } catch (Exception e) {
+                        js("onLog", "Try " + (attempt + 1) + " failed: " + e.getMessage());
+                        try { if (t != null) t.close(); } catch (Exception ignored) { }
+                    }
+                }
+                if (s == null) throw new Exception("could not connect. Is the board on and flashed with the Bluetooth firmware?");
                 sock = s;
                 out = s.getOutputStream();
                 js("onConn", "connected");
