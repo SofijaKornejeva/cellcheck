@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:#0f1720;color:#e8eef5}
+.w{padding:22px 16px 40px;max-width:520px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:28px;margin:0;letter-spacing:-.5px}.sub{color:#8aa0b4;font-size:13px;margin:2px 0 18px}
+.st{display:flex;align-items:center;gap:6px;font-size:13px;padding:7px 12px;border-radius:999px;background:#18232f;color:#8aa0b4}
+.st i{width:9px;height:9px;border-radius:50%;background:#64748b;display:inline-block}
+.st.on{color:#4ade80}.st.on i{background:#4ade80;box-shadow:0 0 10px #4ade80}.st.wait i{background:#facc15}
+.card{background:#18232f;border-radius:20px;padding:18px;margin-bottom:14px}
+.lab{color:#8aa0b4;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.big{font-size:44px;font-weight:800;letter-spacing:-1px}
+.flex{display:flex;justify-content:space-between;align-items:flex-end}
+button{font:inherit;border:0;color:#fff;cursor:pointer}
+button:active{transform:scale(.97)}
+.main{width:100%;border-radius:18px;padding:19px;font-size:19px;font-weight:800;background:linear-gradient(135deg,#22c55e,#0ea5e9);margin-bottom:14px;box-shadow:0 8px 24px #0ea5e944}
+.conn{width:100%;border-radius:16px;padding:15px;font-size:16px;font-weight:700;background:#2563eb;margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:#223142;border-radius:16px;padding:14px 6px;font-size:14px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tile span{font-size:24px}
+.colors{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.c{aspect-ratio:1;border-radius:50%;border:3px solid #0f1720;box-shadow:0 0 0 2px #2a3a4b}
+.c.sel{box-shadow:0 0 0 3px #fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.row2 button{background:#223142;border-radius:14px;padding:12px;font-weight:700;font-size:14px}
+.res .type{font-size:24px;font-weight:800;margin-top:4px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.g3 div{background:#0f1720;border-radius:12px;padding:10px}
+.g3 b{display:block;font-size:18px;margin-top:2px}
+.fate{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:999px;font-weight:800}
+.G{background:#16a34a33;color:#4ade80}.Y{background:#eab30833;color:#facc15}.R{background:#dc262633;color:#f87171}
+.log{font-family:ui-monospace,monospace;font-size:12px;color:#8aa0b4;max-height:120px;overflow:auto;white-space:pre-wrap}
+.help{font-size:13px;color:#cbd5e1;line-height:1.5}
+.hide{display:none}
+</style></head><body><div class=w>
+<div class=top><div><h1>⚡ CellCheck</h1></div><div class=st id=st><i></i><span id=stt>Offline</span></div></div>
+<div class=sub>Battery tester &amp; sorter · a second life for used cells</div>
+
+<button class=conn id=cb onclick="doConnect()">Connect via Bluetooth</button>
+<div class="card help hide" id=pair>First pair your phone with the board: open Bluetooth settings and tap <b>CellCheck</b>, then come back and press Connect.
+<div class=row2><button onclick="Android.openBtSettings()">Open Bluetooth settings</button><button onclick="doConnect()">Try again</button></div></div>
+
+<div class="card flex"><div><div class=lab>Live voltage</div><div class=big id=v>–</div></div>
+<div style="text-align:right"><div class=lab>Battery</div><div id=pt style="font-weight:700;margin-top:4px">–</div></div></div>
+
+<button class=main onclick="cmd('t')">🔋 Test battery</button>
+
+<div class=card><div class=lab>Controls</div>
+<div class=grid3 style="margin-top:12px">
+<button class=tile onclick="cmd('1')"><span>⚙️</span>Relay K1</button>
+<button class=tile onclick="cmd('2')"><span>⚙️</span>Relay K2</button>
+<button class=tile onclick="cmd('s')"><span>🔀</span>Servo</button>
+<button class=tile onclick="cmd('z')"><span>🔔</span>Beep</button>
+<button class=tile onclick="cmd('l')"><span>🌈</span>Rainbow</button>
+<button class=tile onclick="cmd('A')"><span>✨</span>LED auto</button>
+</div></div>
+
+<div class=card><div class=lab>LED colour</div>
+<div class=colors>
+<button class=c style="background:#ef4444" onclick="led('R',this)"></button>
+<button class=c style="background:#22c55e" onclick="led('G',this)"></button>
+<button class=c style="background:#3b82f6" onclick="led('B',this)"></button>
+<button class=c style="background:#facc15" onclick="led('Y',this)"></button>
+<button class=c style="background:#22d3ee" onclick="led('C',this)"></button>
+<button class=c style="background:#c026d3" onclick="led('M',this)"></button>
+<button class=c style="background:#f8fafc" onclick="led('W',this)"></button>
+<button class=c style="background:#111827" onclick="led('O',this)"></button>
+</div></div>
+
+<div class="card res" id=res><div class=lab>Last result</div><div class=type>No tests yet</div></div>
+<div class=card><div class=lab style="margin-bottom:6px">Activity</div><div class=log id=log></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let connected=false;
+function log(t){const l=$('log');l.textContent=(new Date().toLocaleTimeString()+'  '+t+'\n'+l.textContent).slice(0,3000)}
+function doConnect(){$('pair').classList.add('hide');Android.connect()}
+function cmd(c){if(!connected){log('Not connected');doConnect();return}Android.send(c)}
+function led(c,el){document.querySelectorAll('.c').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');cmd(c)}
+function onConn(s){
+ const st=$('st'),t=$('stt'),cb=$('cb');st.className='st';connected=false;
+ if(s=='connected'){connected=true;st.classList.add('on');t.textContent='Connected';cb.classList.add('hide');log('Connected to CellCheck')}
+ else if(s=='connecting'){st.classList.add('wait');t.textContent='Connecting…'}
+ else{t.textContent='Offline';cb.classList.remove('hide');
+  if(s=='notpaired'){$('pair').classList.remove('hide');log('Board not paired yet')}
+  else if(s=='btoff')log('Turn Bluetooth on');
+  else if(s=='noperm')log('Allow Bluetooth permission, then press Connect');
+  else if(s=='disconnected')log('Disconnected')}
+}
+function onLog(t){log(t)}
+function onStatus(j){try{const d=JSON.parse(j);
+ $('v').textContent=d.v.toFixed(2)+' V';$('pt').textContent=d.p?'🟢 detected':'⚪ not detected';
+ if(d.n>0){$('res').innerHTML='<div class=lab>Last result · #'+d.n+'</div><div class=type>'+d.type+'</div>'+
+ '<div class=g3><div><span class=lab>Voltage</span><b>'+d.voc.toFixed(2)+' V</b></div><div><span class=lab>Resist.</span><b>'+(d.r>0?(d.r*1000).toFixed(0)+' mΩ':'–')+'</b></div><div><span class=lab>Temp</span><b>'+(d.t>-100?d.t.toFixed(1)+' °C':'–')+'</b></div></div>'+
+ '<span class="fate '+d.c+'">→ '+d.fate+'</span>'}}catch(e){}}
+setTimeout(doConnect,600);
+</script></body></html>

@@ -1,63 +1,127 @@
 package lv.cellcheck.app;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothManager;
+import android.bluetooth.BluetoothSocket;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
-import android.net.ConnectivityManager;
-import android.net.Network;
-import android.net.NetworkCapabilities;
-import android.net.NetworkRequest;
+import android.os.Build;
 import android.os.Bundle;
-import android.webkit.WebResourceError;
-import android.webkit.WebResourceRequest;
+import android.provider.Settings;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.util.UUID;
 
 public class MainActivity extends Activity {
-    static final String URL = "http://192.168.4.1/";
+    static final UUID SPP = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
     WebView web;
+    volatile BluetoothSocket sock;
+    volatile OutputStream out;
 
-    static final String OFFLINE = "<html><head><meta name=viewport content='width=device-width,initial-scale=1'>"
-        + "<style>body{margin:0;background:#0f1720;color:#e8eef5;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center}"
-        + "div{padding:24px}h1{font-size:28px}p{color:#8aa0b4}a{display:inline-block;margin-top:16px;padding:16px 28px;border-radius:16px;"
-        + "background:linear-gradient(135deg,#22c55e,#0ea5e9);color:#fff;font-weight:bold;text-decoration:none;font-size:18px}</style></head>"
-        + "<body><div><h1>&#9889; CellCheck</h1><p>Connect your phone to the Wi-Fi network<br><b>CellCheck</b> (password: cellcheck)</p>"
-        + "<a href='" + URL + "'>Connect</a></div></body></html>";
-
+    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().setStatusBarColor(Color.parseColor("#0F1720"));
+        getWindow().setNavigationBarColor(Color.parseColor("#0F1720"));
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#0F1720"));
         web.getSettings().setJavaScriptEnabled(true);
-        web.getSettings().setDomStorageEnabled(true);
-        web.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
-                if (req.isForMainFrame()) v.loadDataWithBaseURL(URL, OFFLINE, "text/html", "utf-8", null);
-            }
-        });
+        web.setWebViewClient(new WebViewClient());
+        web.addJavascriptInterface(this, "Android");
         setContentView(web);
-        bindToWifi();
-        web.loadUrl(URL);
+        web.loadUrl("file:///android_asset/index.html");
+        if (Build.VERSION.SDK_INT >= 31) {
+            requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}, 1);
+        } else {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 1);
+        }
     }
 
-    void bindToWifi() {
-        try {
-            final ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-            NetworkRequest r = new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build();
-            cm.requestNetwork(r, new ConnectivityManager.NetworkCallback() {
-                @Override
-                public void onAvailable(Network n) {
-                    cm.bindProcessToNetwork(n);
-                    runOnUiThread(() -> web.loadUrl(URL));
+    void js(final String fn, final String arg) {
+        runOnUiThread(() -> web.evaluateJavascript(fn + "(" + JSONObject.quote(arg) + ")", null));
+    }
+
+    @JavascriptInterface
+    public void openBtSettings() {
+        startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
+    }
+
+    @JavascriptInterface
+    @SuppressLint("MissingPermission")
+    public void connect() {
+        new Thread(() -> {
+            try {
+                if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                    js("onConn", "noperm");
+                    runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT}, 1));
+                    return;
                 }
-            });
-        } catch (Exception ignored) { }
+                BluetoothManager bm = (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
+                BluetoothAdapter ad = bm.getAdapter();
+                if (ad == null || !ad.isEnabled()) { js("onConn", "btoff"); return; }
+                BluetoothDevice dev = null;
+                for (BluetoothDevice d : ad.getBondedDevices()) {
+                    String n = d.getName();
+                    if (n != null && n.toLowerCase().contains("cellcheck")) { dev = d; break; }
+                }
+                if (dev == null) { js("onConn", "notpaired"); return; }
+                js("onConn", "connecting");
+                closeSock();
+                BluetoothSocket s = dev.createRfcommSocketToServiceRecord(SPP);
+                try { ad.cancelDiscovery(); } catch (Exception ignored) { }
+                s.connect();
+                sock = s;
+                out = s.getOutputStream();
+                js("onConn", "connected");
+                BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
+                String line;
+                while ((line = in.readLine()) != null) {
+                    line = line.trim();
+                    if (line.isEmpty()) continue;
+                    if (line.startsWith("{")) js("onStatus", line);
+                    else js("onLog", line.startsWith("#") ? line.substring(1) : line);
+                }
+            } catch (Exception e) {
+                js("onLog", "Bluetooth: " + e.getMessage());
+            }
+            closeSock();
+            js("onConn", "disconnected");
+        }).start();
+    }
+
+    @JavascriptInterface
+    public void send(final String c) {
+        new Thread(() -> {
+            try {
+                OutputStream o = out;
+                if (o == null) { js("onConn", "disconnected"); return; }
+                o.write(c.getBytes());
+                o.flush();
+            } catch (Exception e) {
+                js("onLog", "Send failed: " + e.getMessage());
+                closeSock();
+                js("onConn", "disconnected");
+            }
+        }).start();
+    }
+
+    void closeSock() {
+        try { if (sock != null) sock.close(); } catch (Exception ignored) { }
+        sock = null; out = null;
     }
 
     @Override
-    public void onBackPressed() {
-        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
-    }
+    protected void onDestroy() { closeSock(); super.onDestroy(); }
 }
