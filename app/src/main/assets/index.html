@@ -33,6 +33,12 @@ button:active{transform:scale(.97)}
 .log{font-family:ui-monospace,monospace;font-size:12px;color:#8aa0b4;max-height:120px;overflow:auto;white-space:pre-wrap}
 .help{font-size:13px;color:#cbd5e1;line-height:1.5}
 .hide{display:none}
+.chk{margin-top:8px}.pr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #223142}
+.pr b{display:block;font-size:15px}.pr small{color:#8aa0b4;font-size:12px}
+.pr button{background:#2563eb;border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px}
+.b3{display:flex;gap:6px}.b3 button{padding:9px 12px}
+.ok{font-weight:800;font-size:14px;padding:6px 10px;border-radius:999px;background:#223142;color:#8aa0b4;white-space:nowrap}
+.ok.y{background:#16a34a33;color:#4ade80}.ok.n{background:#dc262633;color:#f87171}
 </style></head><body><div class=w>
 <div class=top><div><h1>⚡ CellCheck</h1></div><div class=st id=st><i></i><span id=stt>Offline</span></div></div>
 <div class=sub>Battery tester &amp; sorter · a second life for used cells</div>
@@ -46,15 +52,21 @@ button:active{transform:scale(.97)}
 
 <button class=main onclick="cmd('t')">🔋 Test battery</button>
 
-<div class=card><div class=lab>Controls</div>
-<div class=grid3 style="margin-top:12px">
-<button class=tile onclick="cmd('1')"><span>⚙️</span>Relay K1</button>
-<button class=tile onclick="cmd('2')"><span>⚙️</span>Relay K2</button>
-<button class=tile onclick="cmd('s')"><span>🔀</span>Servo</button>
-<button class=tile onclick="cmd('z')"><span>🔔</span>Beep</button>
-<button class=tile onclick="cmd('l')"><span>🌈</span>Rainbow</button>
-<button class=tile onclick="cmd('A')"><span>✨</span>LED auto</button>
-</div></div>
+<div class=card><div class=lab>Check parts</div>
+<div class=chk>
+<div class=pr><div><b>1. Screen</b><small>Shows SCREEN OK for 3 s</small></div><button onclick="cmd('e')">Test</button></div>
+<div class=pr><div><b>2. RGB LED</b><small>Must light red, green, blue</small></div><span class=b3><button style="background:#ef4444" onclick="cmd('R')">R</button><button style="background:#16a34a" onclick="cmd('G')">G</button><button style="background:#2563eb" onclick="cmd('B')">B</button></span></div>
+<div class=pr><div><b>3. Relay K1</b><small>Click = OK</small></div><button onclick="cmd('1')">Click</button></div>
+<div class=pr><div><b>4. Relay K2</b><small>Click = OK (lamp module LED blinks)</small></div><button onclick="cmd('2')">Click</button></div>
+<div class=pr><div><b>5. Temperature</b><small id=dt>waiting…</small></div><span class=ok id=dtk>–</span></div>
+<div class=pr><div><b>6. IR sensor</b><small id=di>put a finger 3–5 mm above it</small></div><span class=ok id=dik>–</span></div>
+<div class=pr><div><b>7. Button</b><small id=db>press the encoder knob</small></div><span class=ok id=dbk>–</span></div>
+<div class=pr><div><b>8. Chute servo (D13)</b><small>Turns left, middle, right</small></div><button onclick="cmd('c')">Move</button></div>
+<div class=pr><div><b>9. Floor servo (D14)</b><small>Opens and closes</small></div><button onclick="cmd('d')">Move</button></div>
+<div class=pr><div><b>10. Battery input</b><small id=dv>insert a cell: 1–4.2 V</small></div><span class=ok id=dvk>–</span></div>
+</div>
+<div class=row2><button onclick="cmd('l')">🌈 Rainbow</button><button onclick="cmd('A')">✨ LED auto</button></div>
+</div>
 
 <div class=card><div class=lab>LED colour</div>
 <div class=colors>
@@ -90,9 +102,16 @@ function onConn(s){
 }
 function onLog(t){log(t)}
 function onStatus(j){try{const d=JSON.parse(j);
- $('v').textContent=d.v.toFixed(2)+' V';$('pt').textContent=d.p?'🟢 detected':'⚪ not detected';
+ $('v').textContent=d.v.toFixed(2)+' V';diag(d);$('pt').textContent=d.p?'🟢 detected':'⚪ not detected';
  if(d.n>0){$('res').innerHTML='<div class=lab>Last result · #'+d.n+'</div><div class=type>'+d.type+'</div>'+
  '<div class=g3><div><span class=lab>Voltage</span><b>'+d.voc.toFixed(2)+' V</b></div><div><span class=lab>Resist.</span><b>'+(d.r>0?(d.r*1000).toFixed(0)+' mΩ':'–')+'</b></div><div><span class=lab>Temp</span><b>'+(d.t>-100?d.t.toFixed(1)+' °C':'–')+'</b></div></div>'+
  '<span class="fate '+d.c+'">→ '+d.fate+'</span>'}}catch(e){}}
+let irSeen=false;
+function mark(id,ok,txt){const e=$(id);e.className='ok '+(ok?'y':'n');e.textContent=txt}
+function diag(d){
+ if(d.tl!==undefined){$('dt').textContent=d.tl>-100?d.tl.toFixed(1)+' °C':'no sensor found (−127)';mark('dtk',d.tl>-100&&d.tl<80,d.tl>-100?'OK':'FAIL')}
+ if(d.p){irSeen=true}$('di').textContent=d.p?'sees something now':'nothing in front';if(irSeen)mark('dik',true,d.p?'SEES':'OK');
+ if(d.bc!==undefined){$('db').textContent='pressed '+d.bc+' times'+(d.bd?' · held now':'');if(d.bc>0||d.bd)mark('dbk',true,'OK')}
+ $('dv').textContent=d.v.toFixed(2)+' V now';if(d.v>0.3)mark('dvk',d.v<6,d.v<6?'OK':'TOO HIGH')}
 setTimeout(doConnect,600);
 </script></body></html>
