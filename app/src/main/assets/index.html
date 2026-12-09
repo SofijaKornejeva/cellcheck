@@ -120,6 +120,7 @@ button:active{transform:scale(.97)}
 <div class="card o6"><div class=lab style="margin-bottom:6px">Activity</div><div class=log id=log></div></div>
 </div></div>
 </div>
+<script src=qrcode.js></script>
 <script>
 const $=id=>document.getElementById(id);
 let connected=false;
@@ -142,7 +143,14 @@ function onStatus(j){try{const d=JSON.parse(j);
  $('v').textContent=d.v.toFixed(2)+' V';diag(d);$('pt').textContent=d.p?'🟢 detected':'⚪ not detected';
  if(d.n>0){$('res').innerHTML='<div class=lab>Last result · #'+d.n+'</div><div class=type>'+d.type+'</div>'+
  '<div class=g3><div><span class=lab>Voltage</span><b>'+d.voc.toFixed(2)+' V</b></div><div><span class=lab>Resist.</span><b>'+(d.r>0?(d.r*1000).toFixed(0)+' mΩ':'–')+'</b></div><div><span class=lab>Temp</span><b>'+(d.t>-100?d.t.toFixed(1)+' °C':'–')+'</b></div></div>'+
- '<span class="fate '+d.c+'">→ '+d.fate+'</span>'}}catch(e){}}
+ '<span class="fate '+d.c+'">→ '+d.fate+'</span>'+qrHtml(d)+
+ '<div class=row2><button onclick="cmd(\'q\')" style="grid-column:1/3">Show QR on device screen</button></div>'}}catch(e){}}
+let qrN=-1,qrSvg='',qrTxt='';
+function qrHtml(d){if(d.n!==qrN){qrN=d.n;const g=d.c=='G'?'OK':(d.c=='Y'?'weak':'bad');
+ qrTxt='CellCheck #'+d.n+' '+d.type+' '+d.voc.toFixed(2)+'V '+(d.r*1000).toFixed(0)+'mOhm '+g;
+ try{const q=qrcode(0,'L');q.addData(qrTxt);q.make();qrSvg=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){qrSvg=''}}
+ return qrSvg?'<div style="margin-top:14px;display:flex;gap:14px;align-items:center"><div style="width:150px;background:#fff;border-radius:10px;padding:4px">'+qrSvg+'</div><div class=lab style="text-transform:none">Cell passport<br><span style="color:#e8eef5;font-size:13px">'+qrTxt+'</span></div></div>':''}
+
 let irOn=false,irOff=false;
 function mark(id,ok,txt){const e=$(id);e.className='ok '+(ok?'y':'n');e.textContent=txt}
 function diag(d){
