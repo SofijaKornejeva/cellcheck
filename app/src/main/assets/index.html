@@ -73,10 +73,36 @@ button:active{transform:scale(.97)}
  .chk{grid-template-columns:1fr 1fr}
  .chk .pr:nth-last-child(2){border-bottom:0}
 }
+
+#pres{position:fixed;inset:0;z-index:50;background:#0b1118;overflow:auto;padding:18px 16px 30px}
+#pres.hide{display:none}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ph h2{margin:0;font-size:26px}.ph small{color:#8aa0b4}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+@media (max-width:699px){.flow{grid-template-columns:1fr 1fr}}
+.stg{background:#18232f;border-radius:18px;padding:14px;border:3px solid transparent;transition:all .35s;opacity:.55}
+.stg.on{border-color:#22c55e;opacity:1;transform:scale(1.03);box-shadow:0 0 28px #22c55e55}
+.stg.done{opacity:1}
+.stg .ic{font-size:34px}.stg b{display:block;font-size:18px;margin-top:4px}.stg p{margin:4px 0 0;color:#8aa0b4;font-size:13px;line-height:1.4}
+.big2{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+@media (max-width:699px){.big2{grid-template-columns:1fr}}
+.live{background:#18232f;border-radius:18px;padding:16px}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.vals div{background:#0f1720;border-radius:12px;padding:10px}.vals b{display:block;font-size:24px}
+.gr{font-size:30px;font-weight:900;margin-top:10px}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.bin{background:#0f1720;border-radius:12px;padding:12px 6px;text-align:center;font-weight:800;font-size:13px;border:3px solid #223142;transition:all .35s}
+.bin.on{border-color:#facc15;background:#facc1522;transform:translateY(6px)}
+.pbtn{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pbtn button{border-radius:14px;padding:14px 18px;font-weight:800;font-size:16px;background:#223142}
+.pbtn .go{background:linear-gradient(135deg,#22c55e,#0ea5e9)}
+.pqr{width:150px;background:#fff;border-radius:10px;padding:4px;margin-top:10px}
+.cell{height:14px;border-radius:7px;background:#0f1720;margin-top:10px;overflow:hidden}.cell i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ef4444,#facc15,#22c55e);transition:width .8s}
 </style></head><body><div class=w>
 <div class=top><div><h1>⚡ CellCheck</h1></div><div class=st id=st><i></i><span id=stt>Offline</span></div></div>
 <div class=sub>Battery tester &amp; sorter · a second life for used cells</div>
 
+<button class=main style="background:linear-gradient(135deg,#a855f7,#0ea5e9)" onclick="presOpen()">🎬 Presentation mode</button>
 <button class=conn id=cb onclick="doConnect()">Connect via Bluetooth</button>
 <div class="card help hide" id=pair>First pair your phone with the board: open Bluetooth settings and tap <b>CellCheck</b>, then come back and press Connect.
 <div class=row2><button onclick="Android.openBtSettings()">Open Bluetooth settings</button><button onclick="doConnect()">Try again</button></div></div>
@@ -120,6 +146,23 @@ button:active{transform:scale(.97)}
 <div class="card o6"><div class=lab style="margin-bottom:6px">Activity</div><div class=log id=log></div></div>
 </div></div>
 </div>
+<div id=pres class=hide>
+<div class=ph><div><h2>⚡ CellCheck: how it works</h2><small id=pmode>Live from the device</small></div><button onclick="presClose()" style="background:#223142;border-radius:12px;padding:10px 14px;font-weight:700">✕ Exit</button></div>
+<div class=flow>
+<div class=stg id=s1><div class=ic>🔋</div><b>1. Insert</b><p>A used cell goes into the holder. The IR sensor sees it and starts the test.</p></div>
+<div class=stg id=s2><div class=ic>⚡</div><b>2. Test</b><p>Voltage without load, then a 1 Ω load for 0.4 s. The voltage drop gives the internal resistance.</p></div>
+<div class=stg id=s3><div class=ic>🚦</div><b>3. Grade</b><p>Type, charge and resistance decide: second life, weak, or recycle.</p></div>
+<div class=stg id=s4><div class=ic>🗂️</div><b>4. Sort</b><p>The chute turns to the right drawer, the floor opens, the cell drops in.</p></div>
+</div>
+<div class=big2><div class=live>
+<div class=lab>Cell</div><div class=gr id=ptype>Waiting for a cell…</div>
+<div class=vals><div><span class=lab>Voltage</span><b id=pv>–</b></div><div><span class=lab>Resistance</span><b id=pr>–</b></div><div><span class=lab>Charge</span><b id=pc>–</b></div></div>
+<div class=cell><i id=pbar></i></div>
+<div class=gr id=pfate style="font-size:22px"></div>
+<div class=bins><div class=bin id=bL>♻️ SECOND LIFE<br><small>solar lamps</small></div><div class=bin id=bX>🔥 LITHIUM<br><small>recycle</small></div><div class=bin id=bO>🗑️ OTHER<br><small>recycle</small></div></div>
+</div><div class=live><div class=lab>Cell passport (QR)</div><div id=pqr></div><p class=help id=pq style="font-size:13px;margin-top:8px">Every tested cell gets a passport: type, voltage, resistance and its new job.</p></div></div>
+<div class=pbtn><button class=go onclick="presRun()">▶ Test the cell</button><button onclick="presDemo()" id=pdb>🎞 Demo without device</button><button onclick="cmd('q')">Show QR on device</button></div>
+</div>
 <script src=qrcode.js></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -138,9 +181,35 @@ function onConn(s){
   else if(s=='noperm')log('Allow Bluetooth permission, then press Connect');
   else if(s=='disconnected')log('Disconnected')}
 }
-function onLog(t){log(t)}
+function onLog(t){log(t);presLog(t)}
+let pOpen=false,pN=-1,pDemo=null,pBusy=false;
+function stage(n){for(let i=1;i<=4;i++){const e=$('s'+i);e.className='stg'+(i==n?' on':(i<n?' done':''))}}
+function bin(t,f){return /recycle/.test(f)?(/Li/.test(t)?'X':'O'):'L'}
+function soc(v){if(v>=3.3&&v<4.3)return Math.max(0,Math.min(100,Math.round((v-3.0)/1.2*100)));if(v>=1&&v<1.7)return Math.max(0,Math.min(100,Math.round((v-1.0)/0.6*100)));return null}
+function pShow(d){$('ptype').textContent=d.type;$('pv').textContent=d.voc.toFixed(2)+' V';$('pr').textContent=d.r>0?(d.r*1000).toFixed(0)+' mΩ':'–';
+ const c=soc(d.voc);$('pc').textContent=c==null?'–':c+'%';$('pbar').style.width=(c==null?0:c)+'%';
+ const col={G:'#4ade80',Y:'#facc15',R:'#f87171'}[d.c]||'#e8eef5';$('pfate').style.color=col;$('pfate').textContent='→ '+d.fate;
+ const g=d.c=='G'?'OK':(d.c=='Y'?'weak':'bad');const t='CellCheck #'+d.n+' '+d.type+' '+d.voc.toFixed(2)+'V '+(d.r*1000).toFixed(0)+'mOhm '+g;
+ try{const q=qrcode(0,'L');q.addData(t);q.make();$('pqr').innerHTML='<div class=pqr>'+q.createSvgTag({cellSize:5,margin:2,scalable:true})+'</div>';$('pq').textContent=t}catch(e){}}
+function pBins(b){['L','X','O'].forEach(k=>$('b'+k).classList.toggle('on',k==b))}
+function pResult(d){pBusy=true;stage(3);pShow(d);pBins('');setTimeout(()=>{stage(4);pBins(bin(d.type,d.fate))},1600);setTimeout(()=>{pBusy=false},4000)}
+function presOpen(){pOpen=true;$('pres').classList.remove('hide');stage(0);pBins('')}
+function presClose(){pOpen=false;presStop();$('pres').classList.add('hide')}
+function presRun(){presStop();if(!connected){log('Not connected: use Demo');doConnect();return}stage(2);cmd('t')}
+function presStop(){if(pDemo){clearTimeout(pDemo);pDemo=null}$('pdb').textContent='🎞 Demo without device';$('pmode').textContent='Live from the device'}
+const DEMO=[{type:'Li-ion',voc:4.05,r:0.062,fate:'solar lamp',c:'G'},{type:'Li-ion',voc:3.72,r:0.310,fate:'recycle (Li)',c:'R'},{type:'AA alkaline',voc:1.52,r:0.150,fate:'reuse in device',c:'G'},{type:'Li-ion',voc:3.85,r:0.160,fate:'garden lamp',c:'Y'},{type:'AA alkaline',voc:1.05,r:0.600,fate:'recycle',c:'R'}];
+let dI=0;
+function presDemo(){if(pDemo){presStop();return}$('pdb').textContent='⏸ Stop demo';$('pmode').textContent='Demo: sample cells (not live)';
+ (function step(){const d=Object.assign({n:dI+1},DEMO[dI%DEMO.length]);dI++;
+  stage(1);pBins('');$('ptype').textContent='Cell inserted…';$('pfate').textContent='';$('pbar').style.width='0';$('pv').textContent='–';$('pr').textContent='–';$('pc').textContent='–';
+  pDemo=setTimeout(()=>{stage(2);$('ptype').textContent='Testing: 1 Ω load, 0.4 s…';$('pv').textContent=d.voc.toFixed(2)+' V';
+   pDemo=setTimeout(()=>{pResult(d);pDemo=setTimeout(step,5500)},1800)},1500)})()}
+function presStatus(d){if(!pOpen||pDemo)return;if(d.n>0&&d.n!==pN){const first=pN<0;pN=d.n;if(!first){pResult(d);return}pShow(d)}
+ if(!pBusy){if(d.p)stage(1);else stage(0);if(!d.p)pBins('')}}
+function presLog(t){if(pOpen&&!pDemo&&/Testing/.test(t))stage(2)}
+
 function onStatus(j){try{const d=JSON.parse(j);
- $('v').textContent=d.v.toFixed(2)+' V';diag(d);$('pt').textContent=d.p?'🟢 detected':'⚪ not detected';
+ $('v').textContent=d.v.toFixed(2)+' V';diag(d);presStatus(d);$('pt').textContent=d.p?'🟢 detected':'⚪ not detected';
  if(d.n>0){$('res').innerHTML='<div class=lab>Last result · #'+d.n+'</div><div class=type>'+d.type+'</div>'+
  '<div class=g3><div><span class=lab>Voltage</span><b>'+d.voc.toFixed(2)+' V</b></div><div><span class=lab>Resist.</span><b>'+(d.r>0?(d.r*1000).toFixed(0)+' mΩ':'–')+'</b></div><div><span class=lab>Temp</span><b>'+(d.t>-100?d.t.toFixed(1)+' °C':'–')+'</b></div></div>'+
  '<span class="fate '+d.c+'">→ '+d.fate+'</span>'+qrHtml(d)+
