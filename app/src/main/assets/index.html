@@ -32,13 +32,47 @@ button:active{transform:scale(.97)}
 .G{background:#16a34a33;color:#4ade80}.Y{background:#eab30833;color:#facc15}.R{background:#dc262633;color:#f87171}
 .log{font-family:ui-monospace,monospace;font-size:12px;color:#8aa0b4;max-height:120px;overflow:auto;white-space:pre-wrap}
 .help{font-size:13px;color:#cbd5e1;line-height:1.5}
-.hide{display:none}
+.hide{display:none!important}
 .chk{margin-top:8px}.pr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #223142}
 .pr b{display:block;font-size:15px}.pr small{color:#8aa0b4;font-size:12px}
 .pr button{background:#2563eb;border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px}
 .b3{display:flex;gap:6px}.b3 button{padding:9px 12px}
 .ok{font-weight:800;font-size:14px;padding:6px 10px;border-radius:999px;background:#223142;color:#8aa0b4;white-space:nowrap}
 .ok.y{background:#16a34a33;color:#4ade80}.ok.n{background:#dc262633;color:#f87171}
+.g3 b{white-space:nowrap}
+.colA,.colB{min-width:0}
+/* Phones: one column, original card order */
+@media (max-width:699px){
+ .cols{display:flex;flex-direction:column}.colA,.colB{display:contents}
+ .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}
+}
+.pr:last-child{border-bottom:0}
+/* Tablets and big screens: two columns */
+@media (min-width:700px){
+ .w{max-width:1200px;padding:28px 28px 48px}
+ h1{font-size:34px}.sub{font-size:15px;margin-bottom:22px}
+ .st{font-size:15px;padding:9px 16px}
+ .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+ .card{margin-bottom:18px;padding:22px}
+ .big{font-size:56px}
+ .main{padding:24px;font-size:22px;margin-bottom:18px}
+ .conn{max-width:520px;display:block;margin:0 auto 18px}
+ #pair{max-width:720px;margin:0 auto 18px}
+ .lab{font-size:13px}
+ .chk{display:grid;grid-template-columns:1fr;column-gap:28px}
+ .pr{padding:13px 0}.pr b{font-size:17px}.pr small{font-size:13px}
+ .pr button{padding:11px 18px;font-size:15px}.b3 button{padding:11px 15px}
+ .ok{font-size:15px;padding:7px 12px}
+ .colors{grid-template-columns:repeat(8,1fr);gap:12px}
+ .res .type{font-size:30px}.g3 b{font-size:22px}
+ .log{max-height:220px;font-size:13px}
+ .help{font-size:15px}
+}
+/* Wide screens (tablet landscape): parts list in two columns */
+@media (min-width:1100px){
+ .chk{grid-template-columns:1fr 1fr}
+ .chk .pr:nth-last-child(2){border-bottom:0}
+}
 </style></head><body><div class=w>
 <div class=top><div><h1>⚡ CellCheck</h1></div><div class=st id=st><i></i><span id=stt>Offline</span></div></div>
 <div class=sub>Battery tester &amp; sorter · a second life for used cells</div>
@@ -47,12 +81,27 @@ button:active{transform:scale(.97)}
 <div class="card help hide" id=pair>First pair your phone with the board: open Bluetooth settings and tap <b>CellCheck</b>, then come back and press Connect.
 <div class=row2><button onclick="Android.openBtSettings()">Open Bluetooth settings</button><button onclick="doConnect()">Try again</button></div></div>
 
-<div class="card flex"><div><div class=lab>Live voltage</div><div class=big id=v>–</div></div>
+<div class=cols><div class=colA>
+<div class="card flex o1"><div><div class=lab>Live voltage</div><div class=big id=v>–</div></div>
 <div style="text-align:right"><div class=lab>Battery</div><div id=pt style="font-weight:700;margin-top:4px">–</div></div></div>
 
-<button class=main onclick="cmd('t')">🔋 Test battery</button>
+<button class="main o2" onclick="cmd('t')">🔋 Test battery</button>
 
-<div class=card><div class=lab>Check parts</div>
+<div class="card res o5" id=res><div class=lab>Last result</div><div class=type>No tests yet</div></div>
+
+<div class="card o4"><div class=lab>LED colour</div>
+<div class=colors>
+<button class=c style="background:#ef4444" onclick="led('R',this)"></button>
+<button class=c style="background:#22c55e" onclick="led('G',this)"></button>
+<button class=c style="background:#3b82f6" onclick="led('B',this)"></button>
+<button class=c style="background:#facc15" onclick="led('Y',this)"></button>
+<button class=c style="background:#22d3ee" onclick="led('C',this)"></button>
+<button class=c style="background:#c026d3" onclick="led('M',this)"></button>
+<button class=c style="background:#f8fafc" onclick="led('W',this)"></button>
+<button class=c style="background:#111827" onclick="led('O',this)"></button>
+</div></div>
+</div><div class=colB>
+<div class="card o3"><div class=lab>Check parts</div>
 <div class=chk>
 <div class=pr><div><b>1. Screen</b><small>Shows SCREEN OK for 3 s</small></div><button onclick="cmd('e')">Test</button></div>
 <div class=pr><div><b>2. RGB LED</b><small>Must light red, green, blue</small></div><span class=b3><button style="background:#ef4444" onclick="cmd('R')">R</button><button style="background:#16a34a" onclick="cmd('G')">G</button><button style="background:#2563eb" onclick="cmd('B')">B</button></span></div>
@@ -68,20 +117,8 @@ button:active{transform:scale(.97)}
 <div class=row2><button onclick="cmd('l')">🌈 Rainbow</button><button onclick="cmd('A')">✨ LED auto</button></div>
 </div>
 
-<div class=card><div class=lab>LED colour</div>
-<div class=colors>
-<button class=c style="background:#ef4444" onclick="led('R',this)"></button>
-<button class=c style="background:#22c55e" onclick="led('G',this)"></button>
-<button class=c style="background:#3b82f6" onclick="led('B',this)"></button>
-<button class=c style="background:#facc15" onclick="led('Y',this)"></button>
-<button class=c style="background:#22d3ee" onclick="led('C',this)"></button>
-<button class=c style="background:#c026d3" onclick="led('M',this)"></button>
-<button class=c style="background:#f8fafc" onclick="led('W',this)"></button>
-<button class=c style="background:#111827" onclick="led('O',this)"></button>
+<div class="card o6"><div class=lab style="margin-bottom:6px">Activity</div><div class=log id=log></div></div>
 </div></div>
-
-<div class="card res" id=res><div class=lab>Last result</div><div class=type>No tests yet</div></div>
-<div class=card><div class=lab style="margin-bottom:6px">Activity</div><div class=log id=log></div></div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
