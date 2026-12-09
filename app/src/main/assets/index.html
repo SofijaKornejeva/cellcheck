@@ -217,15 +217,15 @@ function uResult(d){uState='res';clearTimeout(uTimer);uLast=d;uCount++;if(d.c=='
  uSet('<div class=uico>'+f[0]+'</div><div class=ut>'+f[1]+'</div><div class=us>'+f[2]+'</div>'+
  '<div class=uchips><span>'+d.type+'</span>'+(c!=null?'<span>🔋 '+c+'% charged</span>':'')+(h?'<span>❤️ '+h+'</span>':'')+'</div>'+qr+
  '<div class=us style="font-size:14px">Your battery passport. Scan it or print it.</div>'+
- (canGive?'<button class="ubtn uwarm" onclick="uGive()">🔌 Charge my phone with it</button>':'')+
+ (canGive?'<div id=uchg class=us style="color:#facc15;font-weight:800"></div><button class="ubtn uwarm" onclick="uGive()" id=ugb>🔌 Charge my phone with it</button>':'')+
  '<div class=us style="font-size:15px;margin-top:6px">Take the battery out and drop it into the slot. It goes to '+binName(d)+'.</div>'+
  '<button class="ubtn usec" onclick="uIdle()">Check another battery</button>')}
 function uGive(){if(uDemoT){uSet('<div class="uico pulse">🔌</div><div class=ut>Charging your phone…</div><div class=us>(demo)</div>');setTimeout(()=>uResult(uLast),3000);uCount--;if(uLast.c=='G'||uLast.c=='Y')uGood--;return}
- cmd('g');uSet('<div class="uico pulse">🔌</div><div class=ut>Charging your phone…</div><div class=us>Energy from the old battery goes into your phone for up to a minute. Press the CellCheck button to stop.</div><button class="ubtn usec" onclick="uIdle()">Done</button>')}
+ cmd('g')}
 function uCheck(){if(uDemoT){return}if(!connected){doConnect();uIdle('Connecting to CellCheck… then press the button again.');return}uTesting();cmd('t')}
 function uOpen(){$('user').classList.remove('hide')}
 function uClose(){$('user').classList.add('hide')}
-function userStatus(d){if(uDemoT)return;if(d.n>0&&d.n!==uN){const first=uN<0;uN=d.n;if(!first){uResult(d);return}}
+function userStatus(d){if(uDemoT)return;if($('uchg')){$('uchg').textContent=d.ch?'🔌 Charging your phone from this battery…':'';$('ugb').textContent=d.ch?'⏹ Stop charging':'🔌 Charge my phone with it'}if(d.n>0&&d.n!==uN){const first=uN<0;uN=d.n;if(!first){uResult(d);return}}
  if(uState=='idle'&&d.p)uTesting()}
 function userLog(t){if(uDemoT)return;if(/Testing/.test(t)&&uState!='test')uTesting();if(/No battery found/.test(t)&&uState=='test')uIdle('No battery found. Put one into the holder.')}
 function uConn(s){const st=$('ust'),t=$('ustt');st.className='st';if(s=='connected'){st.classList.add('on');t.textContent='Connected'}else if(s=='connecting'){st.classList.add('wait');t.textContent='Connecting…'}else t.textContent='Tap to connect'}
