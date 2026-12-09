@@ -98,11 +98,31 @@ button:active{transform:scale(.97)}
 .pbtn .go{background:linear-gradient(135deg,#22c55e,#0ea5e9)}
 .pqr{width:150px;background:#fff;border-radius:10px;padding:4px;margin-top:10px}
 .cell{height:14px;border-radius:7px;background:#0f1720;margin-top:10px;overflow:hidden}.cell i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ef4444,#facc15,#22c55e);transition:width .8s}
+
+#user{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 0,#13324a,#0b1118 60%);overflow:auto;display:flex;flex-direction:column}
+#user.hide{display:none}
+.uw{max-width:560px;width:100%;margin:0 auto;padding:20px 18px 26px;display:flex;flex-direction:column;flex:1}
+.uh{display:flex;justify-content:space-between;align-items:center}
+.uh h1{font-size:26px}.uh .st{cursor:pointer}
+.ucard{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:24px 4px}
+.uico{font-size:88px;line-height:1}
+.uico.pulse{animation:pu 1.4s ease-in-out infinite}@keyframes pu{50%{transform:scale(1.12);opacity:.75}}
+.uico.spin{animation:sp 1.2s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.ut{font-size:28px;font-weight:900;line-height:1.15;max-width:22ch}
+.us{color:#a9bccd;font-size:17px;line-height:1.45;max-width:34ch}
+.ubtn{width:100%;border-radius:18px;padding:18px;font-size:19px;font-weight:800;margin-top:10px}
+.ubtn.ugo{background:linear-gradient(135deg,#22c55e,#0ea5e9)}.ubtn.usec{background:#223142}.ubtn.uwarm{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.uchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.uchips span{background:#18232f;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px}
+.uqr{width:170px;background:#fff;border-radius:14px;padding:6px}
+.ufoot{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#8aa0b4;font-size:13px;margin-top:14px}
+.ufoot button{background:none;color:#8aa0b4;text-decoration:underline;font-size:13px;padding:6px}
+.ustat{display:flex;gap:10px;justify-content:center;margin-top:6px}.ustat div{background:#18232f;border-radius:14px;padding:10px 14px;text-align:center}.ustat b{display:block;font-size:22px}
 </style></head><body><div class=w>
 <div class=top><div><h1>⚡ CellCheck</h1></div><div class=st id=st><i></i><span id=stt>Offline</span></div></div>
 <div class=sub>Battery tester &amp; sorter · a second life for used cells</div>
 
-<button class=main style="background:linear-gradient(135deg,#a855f7,#0ea5e9)" onclick="presOpen()">🎬 Presentation mode</button>
+<button class=main style="background:linear-gradient(135deg,#a855f7,#0ea5e9)" onclick="uOpen()">← Back to the app</button>
 <button class=conn id=cb onclick="doConnect()">Connect via Bluetooth</button>
 <div class="card help hide" id=pair>First pair your phone with the board: open Bluetooth settings and tap <b>CellCheck</b>, then come back and press Connect.
 <div class=row2><button onclick="Android.openBtSettings()">Open Bluetooth settings</button><button onclick="doConnect()">Try again</button></div></div>
@@ -146,23 +166,13 @@ button:active{transform:scale(.97)}
 <div class="card o6"><div class=lab style="margin-bottom:6px">Activity</div><div class=log id=log></div></div>
 </div></div>
 </div>
-<div id=pres class=hide>
-<div class=ph><div><h2>⚡ CellCheck: how it works</h2><small id=pmode>Live from the device</small></div><button onclick="presClose()" style="background:#223142;border-radius:12px;padding:10px 14px;font-weight:700">✕ Exit</button></div>
-<div class=flow>
-<div class=stg id=s1><div class=ic>🔋</div><b>1. Insert</b><p>A used cell goes into the holder. The IR sensor sees it and starts the test.</p></div>
-<div class=stg id=s2><div class=ic>⚡</div><b>2. Test</b><p>Voltage without load, then a 1 Ω load for 0.4 s. The voltage drop gives the internal resistance.</p></div>
-<div class=stg id=s3><div class=ic>🚦</div><b>3. Grade</b><p>Type, charge and resistance decide: second life, weak, or recycle.</p></div>
-<div class=stg id=s4><div class=ic>🗂️</div><b>4. Sort</b><p>The chute turns to the right drawer, the floor opens, the cell drops in.</p></div>
-</div>
-<div class=big2><div class=live>
-<div class=lab>Cell</div><div class=gr id=ptype>Waiting for a cell…</div>
-<div class=vals><div><span class=lab>Voltage</span><b id=pv>–</b></div><div><span class=lab>Resistance</span><b id=pr>–</b></div><div><span class=lab>Charge</span><b id=pc>–</b></div></div>
-<div class=cell><i id=pbar></i></div>
-<div class=gr id=pfate style="font-size:22px"></div>
-<div class=bins><div class=bin id=bL>♻️ SECOND LIFE<br><small>solar lamps</small></div><div class=bin id=bX>🔥 LITHIUM<br><small>recycle</small></div><div class=bin id=bO>🗑️ OTHER<br><small>recycle</small></div></div>
-</div><div class=live><div class=lab>Cell passport (QR)</div><div id=pqr></div><p class=help id=pq style="font-size:13px;margin-top:8px">Every tested cell gets a passport: type, voltage, resistance and its new job.</p></div></div>
-<div class=pbtn><button class=go onclick="presRun()">▶ Test the cell</button><button onclick="presDemo()" id=pdb>🎞 Demo without device</button><button onclick="cmd('q')">Show QR on device</button><button onclick="cmd('g')" style="background:#ca8a04">🔌 Charge phone (60 s)</button></div>
-</div>
+<div id=user>
+<div class=uw>
+<div class=uh><h1>⚡ CellCheck</h1><div class=st id=ust onclick="doConnect()"><i></i><span id=ustt>Tap to connect</span></div></div>
+<div class=ucard id=ucard></div>
+<div class=ustat><div><b id=uc1>0</b><small>checked today</small></div><div><b id=uc2>0</b><small>got a second life</small></div></div>
+<div class=ufoot><button onclick="uDemo()" id=udemo>Demo</button><span>Don't throw away the light!</span><button onclick="uClose()">Developer tools</button></div>
+</div></div>
 <script src=qrcode.js></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -171,7 +181,7 @@ function log(t){const l=$('log');l.textContent=(new Date().toLocaleTimeString()+
 function doConnect(){$('pair').classList.add('hide');Android.connect()}
 function cmd(c){if(!connected){log('Not connected');doConnect();return}Android.send(c)}
 function led(c,el){document.querySelectorAll('.c').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');cmd(c)}
-function onConn(s){
+function onConn(s){uConn(s);
  const st=$('st'),t=$('stt'),cb=$('cb');st.className='st';connected=false;
  if(s=='connected'){connected=true;st.classList.add('on');t.textContent='Connected';cb.classList.add('hide');log('Connected to CellCheck')}
  else if(s=='connecting'){st.classList.add('wait');t.textContent='Connecting…'}
@@ -181,35 +191,53 @@ function onConn(s){
   else if(s=='noperm')log('Allow Bluetooth permission, then press Connect');
   else if(s=='disconnected')log('Disconnected')}
 }
-function onLog(t){log(t);presLog(t)}
-let pOpen=false,pN=-1,pDemo=null,pBusy=false;
-function stage(n){for(let i=1;i<=4;i++){const e=$('s'+i);e.className='stg'+(i==n?' on':(i<n?' done':''))}}
-function bin(t,f){return /recycle/.test(f)?(/Li/.test(t)?'X':'O'):'L'}
-function soc(v){if(v>=3.3&&v<4.3)return Math.max(0,Math.min(100,Math.round((v-3.0)/1.2*100)));if(v>=1&&v<1.7)return Math.max(0,Math.min(100,Math.round((v-1.0)/0.6*100)));return null}
-function pShow(d){$('ptype').textContent=d.type;$('pv').textContent=d.voc.toFixed(2)+' V';$('pr').textContent=d.r>0?(d.r*1000).toFixed(0)+' mΩ':'–';
- const c=soc(d.voc);$('pc').textContent=c==null?'–':c+'%';$('pbar').style.width=(c==null?0:c)+'%';
- const col={G:'#4ade80',Y:'#facc15',R:'#f87171'}[d.c]||'#e8eef5';$('pfate').style.color=col;$('pfate').textContent='→ '+d.fate;
- const g=d.c=='G'?'OK':(d.c=='Y'?'weak':'bad');const t='CellCheck #'+d.n+' '+d.type+' '+d.voc.toFixed(2)+'V '+(d.r*1000).toFixed(0)+'mOhm '+g;
- try{const q=qrcode(0,'L');q.addData(t);q.make();$('pqr').innerHTML='<div class=pqr>'+q.createSvgTag({cellSize:5,margin:2,scalable:true})+'</div>';$('pq').textContent=t}catch(e){}}
-function pBins(b){['L','X','O'].forEach(k=>$('b'+k).classList.toggle('on',k==b))}
-function pResult(d){pBusy=true;stage(3);pShow(d);pBins('');setTimeout(()=>{stage(4);pBins(bin(d.type,d.fate))},1600);setTimeout(()=>{pBusy=false},4000)}
-function presOpen(){pOpen=true;$('pres').classList.remove('hide');stage(0);pBins('')}
-function presClose(){pOpen=false;presStop();$('pres').classList.add('hide')}
-function presRun(){presStop();if(!connected){log('Not connected: use Demo');doConnect();return}stage(2);cmd('t')}
-function presStop(){if(pDemo){clearTimeout(pDemo);pDemo=null}$('pdb').textContent='🎞 Demo without device';$('pmode').textContent='Live from the device'}
-const DEMO=[{type:'Li-ion',voc:4.05,r:0.062,fate:'solar lamp',c:'G'},{type:'Li-ion',voc:3.72,r:0.310,fate:'recycle (Li)',c:'R'},{type:'AA alkaline',voc:1.52,r:0.150,fate:'reuse in device',c:'G'},{type:'Li-ion',voc:3.85,r:0.160,fate:'garden lamp',c:'Y'},{type:'AA alkaline',voc:1.05,r:0.600,fate:'recycle',c:'R'}];
-let dI=0;
-function presDemo(){if(pDemo){presStop();return}$('pdb').textContent='⏸ Stop demo';$('pmode').textContent='Demo: sample cells (not live)';
- (function step(){const d=Object.assign({n:dI+1},DEMO[dI%DEMO.length]);dI++;
-  stage(1);pBins('');$('ptype').textContent='Cell inserted…';$('pfate').textContent='';$('pbar').style.width='0';$('pv').textContent='–';$('pr').textContent='–';$('pc').textContent='–';
-  pDemo=setTimeout(()=>{stage(2);$('ptype').textContent='Testing: 1 Ω load, 0.4 s…';$('pv').textContent=d.voc.toFixed(2)+' V';
-   pDemo=setTimeout(()=>{pResult(d);pDemo=setTimeout(step,5500)},1800)},1500)})()}
-function presStatus(d){if(!pOpen||pDemo)return;if(d.n>0&&d.n!==pN){const first=pN<0;pN=d.n;if(!first){pResult(d);return}pShow(d)}
- if(!pBusy){if(d.p)stage(1);else stage(0);if(!d.p)pBins('')}}
-function presLog(t){if(pOpen&&!pDemo&&/Testing/.test(t))stage(2)}
+function onLog(t){log(t);userLog(t)}
+
+let uState='idle',uN=-1,uTimer=null,uDemoT=null,uLast=null,uCount=0,uGood=0;
+const FATE={'solar lamp':['🌞','Great news! This battery gets a second life','It can power a solar lamp for a family without electricity.'],
+'garden lamp':['🌱','Still useful!','Not perfect any more, but good for a garden lamp.'],
+'recycle (Li)':['♻️','Time to recycle this one','It is worn out. We send it to lithium recycling, safely.'],
+'reuse in device':['👍','Still good!','Put it back into a remote, a toy or a clock.'],
+'remote/clock':['🕰️','A bit weak','Fine for a clock or a TV remote.'],
+'recharge & use':['🔄','Healthy rechargeable battery','Charge it and use it again.'],
+'recycle':['♻️','This battery is empty','It goes to recycling, so its metals can be used again.'],
+'test OK':['✅','Test pack OK','The tester works.']};
+function fateInfo(f){return FATE[f]||['🔋','Checked',f]}
+function health(d){if(d.r<=0)return null;const m=d.r*1000;if(/Li/.test(d.type))return m<=100?'Excellent health':(m<=200?'Good health':'Worn out');return m<=200?'Good health':'Worn out'}
+function charge(v){if(v>=3.0&&v<4.3)return Math.max(0,Math.min(100,Math.round((v-3.0)/1.2*100)));if(v>=0.9&&v<1.7)return Math.max(0,Math.min(100,Math.round((v-1.0)/0.6*100)));return null}
+function binName(d){return /recycle/.test(d.fate)?(/Li/.test(d.type)?'the LITHIUM RECYCLE drawer':'the OTHER RECYCLE drawer'):'the SECOND LIFE drawer'}
+function uSet(html){$('ucard').innerHTML=html}
+function uIdle(msg){uState='idle';clearTimeout(uTimer);uSet('<div class="uico pulse">🔋</div><div class=ut>Put a used battery into the holder</div><div class=us>'+(msg||'CellCheck will check it automatically and tell you what to do with it.')+'</div><button class="ubtn ugo" onclick="uCheck()">Check my battery</button>')}
+function uTesting(){uState='test';clearTimeout(uTimer);uSet('<div class="uico spin">⚙️</div><div class=ut>Checking your battery…</div><div class=us>Measuring its charge and how healthy it is. This takes a few seconds.</div>');uTimer=setTimeout(()=>{if(uState=='test')uIdle('We could not check it. Make sure the battery sits well in the holder and try again.')},9000)}
+function uResult(d){uState='res';clearTimeout(uTimer);uLast=d;uCount++;if(d.c=='G'||d.c=='Y')uGood++;$('uc1').textContent=uCount;$('uc2').textContent=uGood;
+ const f=fateInfo(d.fate),h=health(d),c=charge(d.voc);const g=d.c=='G'?'OK':(d.c=='Y'?'weak':'bad');
+ const t='CellCheck #'+d.n+' '+d.type+' '+d.voc.toFixed(2)+'V '+(d.r*1000).toFixed(0)+'mOhm '+g;let qr='';
+ try{const q=qrcode(0,'L');q.addData(t);q.make();qr='<div class=uqr>'+q.createSvgTag({cellSize:5,margin:2,scalable:true})+'</div>'}catch(e){}
+ const canGive=/Li/.test(d.type)&&d.c!='R'&&d.voc>=3.5;
+ uSet('<div class=uico>'+f[0]+'</div><div class=ut>'+f[1]+'</div><div class=us>'+f[2]+'</div>'+
+ '<div class=uchips><span>'+d.type+'</span>'+(c!=null?'<span>🔋 '+c+'% charged</span>':'')+(h?'<span>❤️ '+h+'</span>':'')+'</div>'+qr+
+ '<div class=us style="font-size:14px">Your battery passport. Scan it or print it.</div>'+
+ (canGive?'<button class="ubtn uwarm" onclick="uGive()">🔌 Charge my phone with it</button>':'')+
+ '<div class=us style="font-size:15px;margin-top:6px">Take the battery out and drop it into the slot. It goes to '+binName(d)+'.</div>'+
+ '<button class="ubtn usec" onclick="uIdle()">Check another battery</button>')}
+function uGive(){if(uDemoT){uSet('<div class="uico pulse">🔌</div><div class=ut>Charging your phone…</div><div class=us>(demo)</div>');setTimeout(()=>uResult(uLast),3000);uCount--;if(uLast.c=='G'||uLast.c=='Y')uGood--;return}
+ cmd('g');uSet('<div class="uico pulse">🔌</div><div class=ut>Charging your phone…</div><div class=us>Energy from the old battery goes into your phone for up to a minute. Press the CellCheck button to stop.</div><button class="ubtn usec" onclick="uIdle()">Done</button>')}
+function uCheck(){if(uDemoT){return}if(!connected){doConnect();uIdle('Connecting to CellCheck… then press the button again.');return}uTesting();cmd('t')}
+function uOpen(){$('user').classList.remove('hide')}
+function uClose(){$('user').classList.add('hide')}
+function userStatus(d){if(uDemoT)return;if(d.n>0&&d.n!==uN){const first=uN<0;uN=d.n;if(!first){uResult(d);return}}
+ if(uState=='idle'&&d.p)uTesting()}
+function userLog(t){if(uDemoT)return;if(/Testing/.test(t)&&uState!='test')uTesting();if(/No battery found/.test(t)&&uState=='test')uIdle('No battery found. Put one into the holder.')}
+function uConn(s){const st=$('ust'),t=$('ustt');st.className='st';if(s=='connected'){st.classList.add('on');t.textContent='Connected'}else if(s=='connecting'){st.classList.add('wait');t.textContent='Connecting…'}else t.textContent='Tap to connect'}
+const UDEMO=[{type:'Li-ion',voc:4.05,r:0.062,fate:'solar lamp',c:'G'},{type:'AA alkaline',voc:1.52,r:0.15,fate:'reuse in device',c:'G'},{type:'Li-ion',voc:3.72,r:0.31,fate:'recycle (Li)',c:'R'},{type:'Li-ion',voc:3.85,r:0.16,fate:'garden lamp',c:'Y'},{type:'AA alkaline',voc:1.05,r:0.6,fate:'recycle',c:'R'}];
+let uDi=0;
+function uDemo(){if(uDemoT){clearTimeout(uDemoT);uDemoT=null;$('udemo').textContent='Demo';uIdle();return}$('udemo').textContent='Stop demo';
+ (function step(){const d=Object.assign({n:uDi+1},UDEMO[uDi%UDEMO.length]);uDi++;uIdle();uDemoT=setTimeout(()=>{uTesting();uDemoT=setTimeout(()=>{uResult(d);uDemoT=setTimeout(step,9000)},2500)},2500)})()}
+uIdle();
+
 
 function onStatus(j){try{const d=JSON.parse(j);
- $('v').textContent=d.v.toFixed(2)+' V';diag(d);presStatus(d);$('pt').textContent=d.p?'🟢 detected':'⚪ not detected';
+ $('v').textContent=d.v.toFixed(2)+' V';diag(d);userStatus(d);$('pt').textContent=d.p?'🟢 detected':'⚪ not detected';
  if(d.n>0){$('res').innerHTML='<div class=lab>Last result · #'+d.n+'</div><div class=type>'+d.type+'</div>'+
  '<div class=g3><div><span class=lab>Voltage</span><b>'+d.voc.toFixed(2)+' V</b></div><div><span class=lab>Resist.</span><b>'+(d.r>0?(d.r*1000).toFixed(0)+' mΩ':'–')+'</b></div><div><span class=lab>Temp</span><b>'+(d.t>-100?d.t.toFixed(1)+' °C':'–')+'</b></div></div>'+
  '<span class="fate '+d.c+'">→ '+d.fate+'</span>'+qrHtml(d)+
