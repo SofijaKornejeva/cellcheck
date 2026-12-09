@@ -58,7 +58,7 @@ button:active{transform:scale(.97)}
 <div class=pr><div><b>2. RGB LED</b><small>Must light red, green, blue</small></div><span class=b3><button style="background:#ef4444" onclick="cmd('R')">R</button><button style="background:#16a34a" onclick="cmd('G')">G</button><button style="background:#2563eb" onclick="cmd('B')">B</button></span></div>
 <div class=pr><div><b>3. Relay K1</b><small>Click = OK</small></div><button onclick="cmd('1')">Click</button></div>
 <div class=pr><div><b>4. Relay K2</b><small>Click = OK (lamp module LED blinks)</small></div><button onclick="cmd('2')">Click</button></div>
-<div class=pr><div><b>5. Temperature</b><small id=dt>waiting…</small></div><span class=ok id=dtk>–</span></div>
+<div class=pr><div><b>5. Temperature</b><small id=dt>no data: flash the new firmware</small></div><span class=ok id=dtk>–</span></div>
 <div class=pr><div><b>6. IR sensor</b><small id=di>put a finger 3–5 mm above it</small></div><span class=ok id=dik>–</span></div>
 <div class=pr><div><b>7. Button</b><small id=db>press the encoder knob</small></div><span class=ok id=dbk>–</span></div>
 <div class=pr><div><b>8. Chute servo (D13)</b><small>Turns left, middle, right</small></div><button onclick="cmd('c')">Move</button></div>
@@ -106,11 +106,11 @@ function onStatus(j){try{const d=JSON.parse(j);
  if(d.n>0){$('res').innerHTML='<div class=lab>Last result · #'+d.n+'</div><div class=type>'+d.type+'</div>'+
  '<div class=g3><div><span class=lab>Voltage</span><b>'+d.voc.toFixed(2)+' V</b></div><div><span class=lab>Resist.</span><b>'+(d.r>0?(d.r*1000).toFixed(0)+' mΩ':'–')+'</b></div><div><span class=lab>Temp</span><b>'+(d.t>-100?d.t.toFixed(1)+' °C':'–')+'</b></div></div>'+
  '<span class="fate '+d.c+'">→ '+d.fate+'</span>'}}catch(e){}}
-let irSeen=false;
+let irOn=false,irOff=false;
 function mark(id,ok,txt){const e=$(id);e.className='ok '+(ok?'y':'n');e.textContent=txt}
 function diag(d){
  if(d.tl!==undefined){$('dt').textContent=d.tl>-100?d.tl.toFixed(1)+' °C':'no sensor found (−127)';mark('dtk',d.tl>-100&&d.tl<80,d.tl>-100?'OK':'FAIL')}
- if(d.p){irSeen=true}$('di').textContent=d.p?'sees something now':'nothing in front';if(irSeen)mark('dik',true,d.p?'SEES':'OK');
+ if(d.p)irOn=true;else irOff=true;$('di').textContent=d.p?'sees something now':'nothing in front';if(irOn&&irOff)mark('dik',true,'OK');else $('dik').textContent=d.p?'SEES':'–';
  if(d.bc!==undefined){$('db').textContent='pressed '+d.bc+' times'+(d.bd?' · held now':'');if(d.bc>0||d.bd)mark('dbk',true,'OK')}
  $('dv').textContent=d.v.toFixed(2)+' V now';if(d.v>0.3)mark('dvk',d.v<6,d.v<6?'OK':'TOO HIGH')}
 setTimeout(doConnect,600);
